@@ -87,3 +87,51 @@ for (let i = 0; i < showMedia.length; i++) {
     }, 5300);
   });
 }
+const totalStudentNumbers = document.querySelector(".total-student-stat");
+const teachersNumbers = document.querySelector(".teacher-stat");
+const graduatedStudentNumbers = document.querySelector(
+  ".graduated-student-stat"
+);
+const totalCourses = document.querySelector(".courses-stat");
+//  animated counter effect
+function animateCounter(element, target, duration = 5000) {
+  let startTime = null;
+  const startValue = 0;
+  const easeOutQuart = (t) => 1 - Math.pow(1 - t, 4);
+  function step(timeStamp) {
+    if (!startTime) startTime = timeStamp;
+    const progress = Math.min((timeStamp - startTime) / duration, 1);
+    const easedProgress = easeOutQuart(progress);
+    const currentValue = Math.floor(easedProgress * target);
+
+    element.textContent = currentValue.toLocaleString();
+    if (progress < 1) {
+      window.requestAnimationFrame(step);
+    } else {
+      element.textContent = target.toLocaleString();
+    }
+  }
+  window.requestAnimationFrame(step);
+}
+
+// observing the animated number and calling it when it's intersecting with the view-port
+function animatedCount() {
+  const counterAnimation = function (entries, observer) {
+    const [entry] = entries;
+    if (!entry.isIntersecting) return;
+    animateCounter(totalStudentNumbers, 63000);
+    animateCounter(graduatedStudentNumbers, 638);
+    animateCounter(totalCourses, 7600);
+    animateCounter(teachersNumbers, 200);
+    observer.unobserve(entry.target);
+  };
+  const observeAnimatedText = new IntersectionObserver(counterAnimation, {
+    root: null,
+    threshold: 1,
+  });
+  observeAnimatedText.observe(graduatedStudentNumbers);
+  observeAnimatedText.observe(totalStudentNumbers);
+  observeAnimatedText.observe(teachersNumbers);
+  observeAnimatedText.observe(totalCourses);
+}
+animatedCount();
